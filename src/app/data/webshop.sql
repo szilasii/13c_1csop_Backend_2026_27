@@ -1,4 +1,4 @@
--- Active: 1741853165177@@127.0.0.1@3306@webshop
+-- Active: 1793689561225@@127.0.0.1@3306@webshop
 created database webshop COLLATE utf8mb4_unicode_ci;
 use webshop;
 
@@ -14,6 +14,17 @@ CREATE TABLE products (
     active BOOLEAN DEFAULT TRUE,
     description TEXT,
     image VARCHAR(255) DEFAULT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    role ENUM('admin', 'user') DEFAULT 'user',
+    avatar VARCHAR(255) DEFAULT NULL,
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO products (id, name, category, brand, price, currency, stock, rating, active, description, image) VALUES
@@ -46,5 +57,8 @@ INSERT INTO products (id, name, category, brand, price, currency, stock, rating,
 (27, 'Reader Tablet', 'Tablet', 'BookTech', 109990, 'HUF', 20, 4.3, TRUE, 'Olvasáshoz optimalizált tablet.', 'reader-tablet.jpg'),
 (28, 'Gaming Tablet', 'Tablet', 'GameTech', 199990, 'HUF', 12, 4.7, TRUE, 'Nagy teljesítményű tablet játékokhoz.', 'gaming-tablet.jpg');
 
+
+insert into users (id, name, password, email, role, avatar) values
+(1, 'admin', 'jelszo', 'maci@laci.hu', 'admin', NULL);        
 
 select * from products;

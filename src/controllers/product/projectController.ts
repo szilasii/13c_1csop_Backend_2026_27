@@ -77,9 +77,8 @@ export const updateProduct = async (req: Request, res: Response): Promise<void> 
         delete updatedData.id; // Remove the id property from the updated data
         Object.assign(getProduct, updatedData); // Update the existing product with the new data
 
-        console.log(getProduct); // Frissítjük a meglévő terméket az új adatokkal
+
         const changedProduct = await productManager.updateProduct(Number(id), getProduct);
-        //console.log("Changed product:", changedProduct); // Debugging line to check the changed product
         if (!changedProduct) {
             res.status(500).send({ message: "Error updating product" });
             return;
@@ -110,12 +109,12 @@ export const updateProductPatch = async (req: Request, res: Response): Promise<v
         const productManager = new ProductManager()
         const getProduct = await productManager.getProductById(Number(id));
 
-        if (!getProduct) { 
-            res.status(404).send({ message: "Product not found"});
+        if (!getProduct) {
+            res.status(404).send({ message: "Product not found" });
             return;
         }
 
-        
+        delete reqProduct.id; // Remove the id property from the updated data
         Object.assign(getProduct, reqProduct); // Update the existing product with the new data
 
         console.log(getProduct); // Frissítjük a meglévő terméket az új adatokkal

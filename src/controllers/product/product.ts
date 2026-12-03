@@ -145,7 +145,7 @@ export class ProductManager {
   // Visszaadja az összes terméket tiszta IProduct tömbként (biztonságos exportáláshoz)
   public async allProductsData(): Promise<IProduct[]> {
     try {
-      const conn = await mysql.createConnection(config);
+      const conn = await mysql.createConnection(config.db);
       const [rows] = await conn.execute("SELECT * FROM products");
       await conn.end(); // Debugging line to check the fetched products
       return rows as IProduct[];
