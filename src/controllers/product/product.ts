@@ -162,7 +162,7 @@ export class ProductManager {
   public async createProduct(productData: Partial<Product>) {
 
     try {
-      const conn = await mysql.createConnection(config);
+      const conn = await mysql.createConnection(config.db);
       const result: any = await conn.query("INSERT INTO products values(null, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)",
         [productData.name, productData.category, productData.brand, productData.price, productData.currency, productData.stock, productData.rating, productData.active, productData.description, productData.image]);
       await conn.end(); // Debugging line to check the fetched products
@@ -178,7 +178,7 @@ export class ProductManager {
   // Termék lekérése ID alapján
   public async getProductById(id: number) {
     try {
-      const conn = await mysql.createConnection(config);
+      const conn = await mysql.createConnection(config.db);
       const [rows]: [IProduct[]] = await conn.execute("SELECT * FROM products WHERE id = ?", [id]) as unknown as [IProduct[]];
       await conn.end(); // Debugging line to check the fetched products
       return rows[0] as IProduct | undefined;
@@ -191,7 +191,7 @@ export class ProductManager {
   // Termék frissítése
   public async updateProduct(id: number, updatedData: Partial<IProduct>) {
     try {
-      const conn = await mysql.createConnection(config);
+      const conn = await mysql.createConnection(config.db);
       const [result] = await conn.query("UPDATE products SET ? WHERE id = ?", [updatedData, id]);
       conn.end();
       console.log("Update result:", result); // Debugging line to check the update result
@@ -208,7 +208,7 @@ export class ProductManager {
   // Termék törlése ID alapján
   public async deleteProduct(id: number) {
     try {
-      const conn = await mysql.createConnection(config);
+      const conn = await mysql.createConnection(config.db);
       const [result] = await conn.query("DELETE FROM products WHERE id = ?", [id]);
       await conn.end();
       return (result as ResultSetHeader).affectedRows > 0;
