@@ -1,10 +1,12 @@
 import type { Response, Request } from "express"
 import { Product, ProductManager, type IProduct } from "./product.ts"
 
+const productsManager = new ProductManager()
+
 export const getProduct = async (_req: Request, res: Response) => {
-    const products = new ProductManager()
+   
     res.send(
-        await products.allProductsData()
+        await productsManager.allProductsData()
     )
 }
 
@@ -13,7 +15,6 @@ export const setProducts = async (req: Request, res: Response) => {
         res.status(400).send("Nem adott meg adatokat!")
         return
     }
-    const product = new ProductManager()
     let reqProduct: any = new Product(req.body as unknown as Partial<IProduct>)
 
     if (!checkRequiredFields(req.body as unknown as IProduct, reqProduct.toJSON())) {
@@ -22,7 +23,7 @@ export const setProducts = async (req: Request, res: Response) => {
     }
 
 
-    const newProductId = await product.createProduct(reqProduct.toJSON()) as unknown as number | undefined
+    const newProductId = await productsManager.createProduct(reqProduct.toJSON()) as unknown as number | undefined
     if (!newProductId) {
         res.status(500).send({ message: "Failed to add product" });
         return;
