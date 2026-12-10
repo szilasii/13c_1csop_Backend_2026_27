@@ -1,5 +1,6 @@
 import type { Response, Request } from "express"
 import { Product, ProductManager, type IProduct } from "./product.ts"
+import { checkRequiredFields } from "../../types/utils.ts"
 
 const productsManager = new ProductManager()
 
@@ -146,10 +147,3 @@ export const deleteProduct = async (req: Request, res: Response): Promise<void> 
     }
 }
 
-const checkRequiredFields = (body: IProduct, product: IProduct): boolean => {
-    if (!body || typeof body !== 'object') {
-        return false;
-    }
-    const requiredFields = Object.keys(product).filter(key => key !== 'id')
-    return requiredFields.every(field => body.hasOwnProperty(field));
-}

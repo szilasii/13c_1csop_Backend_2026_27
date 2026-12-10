@@ -1,5 +1,5 @@
 import {Router} from "express"
-import { getProduct,setProducts,getProductById,updateProduct,updateProductPatch,deleteProduct } from "./projectController.ts"
+import { getProduct,setProducts,getProductById,updateProduct,updateProductPatch,deleteProduct } from "./productController.ts"
 import { authenticate } from "../../middleware/auth.ts"
 
 const router: Router = Router()

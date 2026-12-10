@@ -1,5 +1,9 @@
--- Active: 1793689561225@@127.0.0.1@3306@webshop
-created database webshop COLLATE utf8mb4_unicode_ci;
+-- SQLBook: Code
+-- Active: 1796728828473@@127.0.0.1@3306@webshop
+created database webshop default CHARSET set = 'utf8mb4';
+
+drop database if exists webshop;
+created database webshop;
 use webshop;
 
 CREATE TABLE products (
@@ -14,8 +18,8 @@ CREATE TABLE products (
     active BOOLEAN DEFAULT TRUE,
     description TEXT,
     image VARCHAR(255) DEFAULT NULL
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+drop table if exists users;
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
@@ -25,7 +29,7 @@ CREATE TABLE users (
     avatar VARCHAR(255) DEFAULT NULL,
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO products (id, name, category, brand, price, currency, stock, rating, active, description, image) VALUES
 (1, 'Laptop Pro 15', 'Laptop', 'TechMaster', 349990, 'HUF', 12, 4.8, TRUE, 'Nagy teljesítményű 15 colos laptop munkára és játékra.', 'laptop-pro-15.jpg'),
@@ -59,6 +63,45 @@ INSERT INTO products (id, name, category, brand, price, currency, stock, rating,
 
 
 insert into users (id, name, password, email, role, avatar) values
-(1, 'admin', 'jelszo', 'maci@laci.hu', 'admin', NULL);        
+(1, 'admin', jelszo_hash('jelszo'), 'maci@laci.hu', 'admin', NULL);        
 
+INSERT INTO users  SET `id` = NULL, `name` = 'Maci Laci', `password` = jelszo_hash('jelszo'), `email` = 'maci@lacik.hu', `role` = 'user', `avatar` = NULL, `createdAt` = NULL, `updatedAt` = NULL;
 select * from products;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
+ ALTER TABLE users AUTO_INCREMENT = 1;
+
+drop function if exists jelszo_hash;
+create function jelszo_hash(jelszo varchar(50))
+returns varchar(100)
+not DETERMINISTIC
+no sql
+begin
+    declare salt VARCHAR(16); 
+    declare hashed_jelszo VARCHAR(64);
+    set salt = LEFT(UUID(), 16); 
+    set hashed_jelszo = sha2(CONCAT(salt, jelszo), 256); 
+    return CONCAT(salt,':', hashed_jelszo);
+end;
+drop function if exists jelszo_ellenorzes;
+create function jelszo_ellenorzes(jelszo varchar(50), hashed_jelszo varchar(100))
+returns boolean
+DETERMINISTIC
+BEGIN
+    declare salt varchar(16);
+    declare eredeti_hash varchar(64);
+    set salt = SUBSTRING_INDEX(hashed_jelszo, ':', 1);
+    set eredeti_hash = SUBSTRING_INDEX(hashed_jelszo, ':', -1);
+    return sha2(CONCAT(salt, jelszo), 256) = eredeti_hash;
+END;
+drop function if exists login;
+create function login(e_mail varchar(50), jelszo varchar(100))
+returns boolean
+DETERMINISTIC
+BEGIN
+    declare user_id int;
+    select id into user_id from users where email = e_mail and (jelszo_ellenorzes(jelszo, password) = 1);
+    return user_id is not null;
+END;
+
+select login('maci@lacik.hu', 'jelszo');
+select jelszo_ellenorzes("jelszo","182bb68a-f2f5-11:0ca35a5686482c1231affbb19d913f6e11d742b6c2db185e68e5f5e8b6b69b02")

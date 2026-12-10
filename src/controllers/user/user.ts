@@ -1,8 +1,11 @@
+import config from "../../app/config.ts";
+import mysql from 'mysql2/promise';
+
 interface IUser {
   readonly id: number | null;
   name: string;
   email: string;
-  password: string;
+  password: string | null;
   role: 'admin' | 'user';
   avatar: string | null;
   createdAt: Date | null;
@@ -10,33 +13,25 @@ interface IUser {
 }
 
 export class User implements IUser {
-    readonly  _id: number | null;
+    private _id: number | null;
     private _name: string;
     private _email: string;
-    private _password: string;
+    private _password: string | null;
     private _role : 'admin' | 'user';
     private _avatar: string | null;
     private _createdAt: Date | null;
     private _updatedAt: Date | null;
 
-    constructor(
-        id: number | null = null,
-        name: string,
-        email: string,
-        password: string,
-        role: 'admin' | 'user' = 'user',
-        avatar: string | null = null,
-        createdAt: Date | null = null,
-        updatedAt: Date | null = null
-    ) {
-        this._id = id;
-        this._name = name;
-        this._email = email;
-        this._password = password;
-        this._avatar = avatar;
-        this._role = role;
-        this._createdAt = createdAt;
-        this._updatedAt = updatedAt;
+    constructor(data: Partial<IUser> = {}) 
+     {
+        this._id = data.id || null;
+        this._name = data.name || '';
+        this._email = data.email || '';
+        this._password = data.password || null;
+        this._avatar = data.avatar || null;
+        this._role = data.role || 'user';
+        this._createdAt = data.createdAt || new Date();
+        this._updatedAt = data.updatedAt || new Date();
     }
 
     get id(): number | null {
@@ -84,4 +79,47 @@ export class User implements IUser {
     set avatar(value: string | null) {
         this._avatar = value;
     }  
+    toJSON(): Partial<IUser> {
+        return {
+            id: this._id,       
+            name: this._name,
+            email: this._email,
+            role: this._role,
+            avatar: this._avatar,
+            createdAt: this._createdAt,
+            updatedAt: this._updatedAt
+        };
+    }
+    toSQLInsert(): Partial<IUser> {
+        return {
+            //id: this._id,       
+            name: this._name,
+            password: this._password,
+            email: this._email,
+            //role: this._role,
+            avatar: this._avatar,
+           // createdAt: this._createdAt,
+           // updatedAt: this._updatedAt
+        };
+    }
+
+    adduser = async ():Promise<Partial<IUser>> => {
+        const connection = await mysql.createConnection(config.db);
+        try {
+            const [result] = await connection.query('INSERT INTO users SET ?', [this.toSQLInsert()]);
+            const insertId = (result as any).insertId;
+            this._id = insertId;
+            return this.toJSON();
+        } catch (error:any) {
+            if (error.code === 'ER_DUP_ENTRY') {
+                throw new Error('EMAIL_ALREADY_EXISTS');
+            }
+            console.log('Error adding user:', error);
+            throw new Error('Error adding user');
+        }
+        finally {
+            await connection.end();
+        }
+    }
+
 }

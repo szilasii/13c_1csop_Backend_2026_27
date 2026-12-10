@@ -2,6 +2,9 @@ import type { Request, Response } from 'express';
 import mysql from 'mysql2/promise';
 import config from "../../app/config.ts";
 import jwt from 'jsonwebtoken';
+import type { IUser } from '../../interface.ts';
+import { User } from './user.ts';
+import { checkRequiredFields } from '../../types/utils.ts';
 
 export const signIn = async (req: Request, res: Response) => {
     const { email, password } = req.body;
@@ -27,3 +30,26 @@ export const signIn = async (req: Request, res: Response) => {
         await connection.end();
     }
 }
+export const signUp = async (req: Request, res: Response): Promise<void> => {
+   if (!checkRequiredFields(req.body as unknown as IUser, {}, ['name', 'email', 'password'])) {
+    res.status(400).json({ message: 'Missing required fields' });
+    return;
+   }
+
+try {
+    const newUser = new User(req.body as unknown as Partial<IUser>);
+    await newUser.adduser() 
+    res.send(newUser.toJSON());
+} catch (error) {
+    if (error instanceof Error && error.message === 'EMAIL_ALREADY_EXISTS') {
+        res.status(400).json({ message: 'Email already exists' });
+        return;
+    }
+    console.log('Error signing up:', error);
+    res.status(500).json({ message: 'Internal server error' });
+    return;
+}
+
+    
+}
+
