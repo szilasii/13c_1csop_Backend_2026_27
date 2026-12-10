@@ -95,13 +95,16 @@ BEGIN
 END;
 drop function if exists login;
 create function login(e_mail varchar(50), jelszo varchar(100))
-returns boolean
+returns int
 DETERMINISTIC
 BEGIN
     declare user_id int;
+    set user_id = -1;
     select id into user_id from users where email = e_mail and (jelszo_ellenorzes(jelszo, password) = 1);
-    return user_id is not null;
+    return user_id;
 END;
 
-select login('maci@lacik.hu', 'jelszo');
+select * from users where id = 1;
+
+select login('maci@lacik.hu', 'jelsz');
 select jelszo_ellenorzes("jelszo","182bb68a-f2f5-11:0ca35a5686482c1231affbb19d913f6e11d742b6c2db185e68e5f5e8b6b69b02")

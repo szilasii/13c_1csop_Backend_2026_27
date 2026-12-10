@@ -79,6 +79,12 @@ export class User implements IUser {
     set avatar(value: string | null) {
         this._avatar = value;
     }  
+    set updatedAt(value:Date | null) {
+        this._updatedAt = value
+    }
+    set createdAt(value:Date | null) {
+        this._createdAt = value
+    }
     toJSON(): Partial<IUser> {
         return {
             id: this._id,       
@@ -103,6 +109,33 @@ export class User implements IUser {
         };
     }
 
+    loadUserFromDatabase = async (userId: number):Promise<void> => {
+        console.log(userId)
+         if (!userId) {
+            throw new Error('User ID is required for load data');
+        }
+        const connection = await mysql.createConnection(config.db)
+        try {
+             const [result]:any = await connection.query('select * from users where id = ?', [userId]);
+             if (result.length === 0) {
+                throw new Error('Error loading user');
+             }
+             const user:any = result[0]
+            this._id = user.id
+            this.name = user.name
+            this.email = user.email
+            this.role = user.role
+            this.avatar = user.avatar
+            this.createdAt = user.createdAt 
+            this.updatedAt = user.updatedAt    
+        }
+        catch (error) {
+            throw new Error('Error loading user');
+        }
+        finally {
+             await connection.end();
+        }
+    }
     adduser = async ():Promise<Partial<IUser>> => {
         const connection = await mysql.createConnection(config.db);
         try {
@@ -122,4 +155,34 @@ export class User implements IUser {
         }
     }
 
+    updateUser = async ():Promise<Partial<IUser>> => {
+        if (!this._id) {
+            throw new Error('User ID is required for update');
+        }
+        const connection = await mysql.createConnection(config.db);
+        try {
+            await connection.query('UPDATE users SET ? WHERE id = ?', [this.toSQLInsert(), this._id]);
+            return this.toJSON();
+        } catch (error) {
+            console.log('Error updating user:', error);
+            throw new Error('Error updating user');
+        } finally {
+            await connection.end();
+        }      
+    }
+    deleteUser = async ():Promise<boolean> => {
+        if (!this._id) {
+            throw new Error('User ID is required for deletion');
+        }
+        const connection = await mysql.createConnection(config.db);
+        try {
+            await connection.query('delete from user WHERE id = ?', [this._id]);
+            return true;
+        } catch (error) {
+            console.log('Error updating user:', error);
+            throw new Error('Error updating user');
+        } finally {
+            await connection.end();
+        }   
+    }   
 }
